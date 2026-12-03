@@ -17,7 +17,7 @@ WATSON_NLU_API_KEY = os.environ.get(
 
 
 def emotion_detector(text_to_analyze):
-    """Send the given text to Watson NLU and return the raw emotion analysis."""
+    """Return the emotion scores of the text and its dominant emotion."""
     url = f"{WATSON_NLU_URL}/v1/analyze?version=2021-08-01"
     headers = {"Content-Type": "application/json"}
     payload = {"features": {"emotion": {}}, "text": text_to_analyze}
@@ -28,4 +28,19 @@ def emotion_detector(text_to_analyze):
         auth=("apikey", WATSON_NLU_API_KEY),
         timeout=30,
     )
-    return response.json()
+    annotated_text = response.json()
+    emotions = annotated_text["emotion"]["document"]["emotion"]
+    anger = emotions["anger"]["score"]
+    disgust = emotions["disgust"]["score"]
+    fear = emotions["fear"]["score"]
+    joy = emotions["joy"]["score"]
+    sadness = emotions["sadness"]["score"]
+    dominant_emotion = max(emotions, key=lambda e: emotions[e]["score"])
+    return {
+        "anger": anger,
+        "disgust": disgust,
+        "fear": fear,
+        "joy": joy,
+        "sadness": sadness,
+        "dominant_emotion": dominant_emotion,
+    }
