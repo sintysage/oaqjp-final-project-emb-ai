@@ -28,19 +28,22 @@ def emotion_detector(text_to_analyze):
         auth=("apikey", WATSON_NLU_API_KEY),
         timeout=30,
     )
+    # Watson replies with status code 400 when the text is blank
+    if response.status_code == 400:
+        return {
+            "anger": None,
+            "disgust": None,
+            "fear": None,
+            "joy": None,
+            "sadness": None,
+            "dominant_emotion": None,
+        }
     annotated_text = response.json()
     emotions = annotated_text["emotion"]["document"]["emotion"]
-    anger = emotions["anger"]["score"]
-    disgust = emotions["disgust"]["score"]
-    fear = emotions["fear"]["score"]
-    joy = emotions["joy"]["score"]
-    sadness = emotions["sadness"]["score"]
-    dominant_emotion = max(emotions, key=lambda e: emotions[e]["score"])
-    return {
-        "anger": anger,
-        "disgust": disgust,
-        "fear": fear,
-        "joy": joy,
-        "sadness": sadness,
-        "dominant_emotion": dominant_emotion,
-    }
+    scores = {emotion: emotions[emotion]["score"] for emotion in emotions}
+    # Scores come back as null when the text carries no emotional content
+    if any(score is None for score in scores.values()):
+        dominant_emotion = None
+    else:
+        dominant_emotion = max(scores, key=scores.get)
+    return {**scores, "dominant_emotion": dominant_emotion}

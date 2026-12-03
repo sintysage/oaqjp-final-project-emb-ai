@@ -33,6 +33,11 @@ class TestEmotionDetection(unittest.TestCase):
         result = emotion_detector("Hello. I am tired. I sure am tired")
         self.assertEqual(result["dominant_emotion"], "sadness")
 
+    def test_check_empty_input(self):
+        """A blank text has no dominant emotion at all"""
+        result = emotion_detector(" ")
+        self.assertIsNone(result["dominant_emotion"])
+
 
 if __name__ == "__main__":
     unittest.main()

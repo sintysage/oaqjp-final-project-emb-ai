@@ -17,7 +17,11 @@ def index():
 def detect_emotion():
     """Return the emotion analysis of the text sent by the web page"""
     text_to_analyze = request.args.get("textToAnalyze")
+    if text_to_analyze is None or not text_to_analyze.strip():
+        return "Invalid text! Please try again!"
     result = emotion_detector(text_to_analyze)
+    if result["dominant_emotion"] is None:
+        return "Invalid text! Please try again!"
     return (
         f"For the given text: {text_to_analyze}, the dominant emotion is "
         f"{result['dominant_emotion']}. The complete analysis is: "
